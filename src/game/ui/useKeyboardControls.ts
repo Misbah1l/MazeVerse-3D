@@ -11,13 +11,17 @@ const KEY_TO_DIRECTION: Readonly<Record<string, Direction>> = {
   arrowdown: 'south',
   arrowleft: 'west',
   arrowright: 'east',
+  home: 'east',
+  end: 'west',
 };
 
-const ARROW_KEYS: ReadonlySet<string> = new Set([
+const PREVENT_DEFAULT_KEYS: ReadonlySet<string> = new Set([
   'arrowup',
   'arrowdown',
   'arrowleft',
   'arrowright',
+  'home',
+  'end',
 ]);
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -46,7 +50,7 @@ export function useKeyboardControls(enabled = true): void {
       const direction = KEY_TO_DIRECTION[key];
       if (!direction) return;
 
-      if (ARROW_KEYS.has(key)) {
+      if (PREVENT_DEFAULT_KEYS.has(key)) {
         event.preventDefault();
       }
       if (event.repeat) return;

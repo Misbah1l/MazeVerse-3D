@@ -2545,4 +2545,53 @@
   }
 }
 
+/* PWA update / offline-ready toast (production only, see src/pwa) */
+.pwa-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(92vw, 520px);
+  padding: 10px 12px 10px 16px;
+  border: 1px solid rgba(34, 211, 238, 0.45);
+  border-radius: 12px;
+  background: rgba(7, 11, 24, 0.94);
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.5);
+  color: #e2e8f0;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.pwa-toast-text {
+  flex: 1 1 auto;
+}
+
+.pwa-toast-btn {
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  border-radius: 8px;
+  background: transparent;
+  color: #e2e8f0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pwa-toast-btn-primary {
+  border-color: rgba(34, 211, 238, 0.7);
+  background: rgba(34, 211, 238, 0.18);
+  color: #a5f3fc;
+}
+
+.pwa-toast-btn:hover {
+  filter: brightness(1.15);
+}
+
 

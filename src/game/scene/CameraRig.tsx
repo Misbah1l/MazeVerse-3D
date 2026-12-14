@@ -49,10 +49,11 @@ function dampPosition(
 }
 
 /**
- * Owns the camera every frame. Follow modes (third/first person) damp the
- * camera behind/above the player relative to a smoothed movement heading;
- * overhead mode damps to a whole-maze framing, then hands control to
- * OrbitControls (enabled only there, only after the transition arrives).
+ * Owns the camera every frame. First-person follows the smoothed movement
+ * heading; third-person keeps a fixed spawn azimuth with a 25% player
+ * anchor bias; overhead mode damps to a whole-maze framing, then hands
+ * control to OrbitControls (enabled only there, only after the transition
+ * arrives).
  * Runs after OrbitControls in the Canvas so its updates win while active.
  * All per-frame state lives in refs — no React re-renders per frame.
  */
@@ -88,6 +89,17 @@ export function CameraRig({ mode, grid, playerRow, playerCol }: CameraRigProps) 
     const controls = state.controls as unknown as OrbitControlsLike | null;
     const cell = cellRef.current;
     const currentMode = modeRef.current;
+    const perspectiveCamera = camera as THREE.PerspectiveCamera;
+    const targetFov = currentMode === 'first-person' ? 70 : 45;
+    if (typeof perspectiveCamera.fov === 'number') {
+      perspectiveCamera.fov = THREE.MathUtils.damp(
+        perspectiveCamera.fov,
+        targetFov,
+        12,
+        step,
+      );
+      perspectiveCamera.updateProjectionMatrix();
+    }
 
     let snap = false;
     // Snap only when the maze dimensions change (initial frame or a
@@ -155,7 +167,7 @@ export function CameraRig({ mode, grid, playerRow, playerCol }: CameraRigProps) 
       lookZ = player.z + forwardZ * 3;
     } else if (currentMode === 'overhead') {
       const aspect = state.size.width / Math.max(1, state.size.height);
-      const fov = (camera as THREE.PerspectiveCamera).fov ?? 45;
+      const fov = targetFov;
       const verticalTan = Math.tan(THREE.MathUtils.degToRad(fov / 2));
       const halfWidth = currentGrid.width / 2 + 0.8;
       const halfDepth = currentGrid.height / 2 + 0.8;
@@ -171,15 +183,52 @@ export function CameraRig({ mode, grid, playerRow, playerCol }: CameraRigProps) 
       lookY = FLOOR_TOP_Y;
       lookZ = 0;
     } else {
-      desiredX = player.x - forwardX * 3.4;
-      desiredY = FLOOR_TOP_Y + 2.6;
-      desiredZ = player.z - forwardZ * 3.4;
-      lookX = player.x + forwardX * 1.2;
+      // Third-person frames the whole maze from a steep 58° elevation,
+      // looking at the maze center so it stays horizontally centered at
+      // any maze size or aspect. The camera anchor keeps a 25% bias
+      // toward the player. The azimuth is frozen at the spawn framing
+      // orientation (heading 0, looking south) so player movement never
+      // rotates the camera around the maze. The distance uses a
+      // near-edge-corrected fit: the closest maze edge is nearer the
+      // camera than the center, so it needs extra clearance.
+      const tpForwardX = 0;
+      const tpForwardZ = 1;
+      const aspect = state.size.width / Math.max(1, state.size.height);
+      const fov = targetFov;
+      const verticalTan = Math.tan(THREE.MathUtils.degToRad(fov / 2));
+      const elevation = THREE.MathUtils.degToRad(58);
+      const sinElevation = Math.sin(elevation);
+      const cosElevation = Math.cos(elevation);
+      const halfWidth = currentGrid.width / 2 + 0.8;
+      const halfDepth = currentGrid.height / 2 + 0.8;
+      // Rectangle extents projected onto the view's lateral/longitudinal axes.
+      const lateralHalf =
+        halfWidth * Math.abs(tpForwardZ) + halfDepth * Math.abs(tpForwardX);
+      const longitudinalHalf =
+        halfWidth * Math.abs(tpForwardX) + halfDepth * Math.abs(tpForwardZ);
+      const distance =
+        (longitudinalHalf * cosElevation +
+          Math.max(
+            (longitudinalHalf * sinElevation) / verticalTan,
+            lateralHalf / (verticalTan * Math.max(aspect, 0.01)),
+          )) *
+        1.06;
+      const horizontalDistance = distance * cosElevation;
+      const anchorX = player.x * 0.25;
+      const anchorZ = player.z * 0.25;
+      lookX = 0;
       lookY = FLOOR_TOP_Y + 0.35;
-      lookZ = player.z + forwardZ * 1.2;
+      lookZ = 0;
+      desiredX = anchorX - tpForwardX * horizontalDistance;
+      desiredY = lookY + distance * sinElevation;
+      desiredZ = anchorZ - tpForwardZ * horizontalDistance;
     }
 
     if (snap || !initializedRef.current) {
+      if (typeof perspectiveCamera.fov === 'number') {
+        perspectiveCamera.fov = targetFov;
+        perspectiveCamera.updateProjectionMatrix();
+      }
       camera.position.set(desiredX, desiredY, desiredZ);
       smoothLookRef.current.set(lookX, lookY, lookZ);
       camera.lookAt(lookX, lookY, lookZ);
