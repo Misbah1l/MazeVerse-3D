@@ -25,7 +25,7 @@
 
 It transforms traditional maze-solving into an interactive three-dimensional experience where players can explore procedurally generated environments, navigate through challenging layouts, and experiment with different pathfinding algorithms.
 
-The project combines algorithmic problem-solving with real-time 3D rendering, interactive controls, and a responsive user interface.
+The project combines algorithmic problem-solving with real-time 3D rendering, interactive controls, ambient audio, and a responsive user interface.
 
 > **The goal:** Make maze exploration interactive while demonstrating how graph algorithms and 3D graphics work together.
 
@@ -103,6 +103,8 @@ Explore how different pathfinding algorithms navigate through a maze.
 | Camera System | Three camera perspectives |
 | Theme System | Three visual themes |
 | Animations | Player movement and exit effects |
+| Ambient Music | Procedurally generated background music |
+| Music Controls | Playback toggle and adjustable volume |
 | Mobile Controls | On-screen directional controls |
 | PWA Support | Installable application experience |
 
@@ -193,6 +195,36 @@ Theme selection is available through the game's interface.
 
 ---
 
+## 🎵 Ambient Background Music
+
+MazeVerse 3D includes soft ambient background music to create a more immersive maze exploration experience.
+
+### Audio Features
+
+- Programmatically generated ambient music using the **Web Audio API**.
+- Soft atmospheric chords and subtle melodic notes.
+- Continuous background playback across different game modes.
+- Smooth fade-in and fade-out transitions.
+- User-controlled music playback.
+- Adjustable music volume through a slider.
+- Music controls available in both the Main Menu and Pause Menu.
+- Music preferences saved locally using `localStorage`.
+- Audio context managed efficiently to avoid unnecessary duplicate instances.
+
+### Music Controls
+
+Users can:
+
+- Enable or disable background music using the music toggle.
+- Adjust the music volume using the slider.
+- Access music settings from the Main Menu or Pause Menu.
+
+**Note:** Music playback begins after the user's first interaction with the application to comply with browser audio autoplay restrictions.
+
+The music is generated through Web Audio API rather than loaded from external audio files.
+
+---
+
 ## ⌨️ Controls
 
 ### Keyboard Controls
@@ -211,7 +243,7 @@ Mobile users can navigate using the on-screen directional controls.
 
 ### In-Game Controls
 
-Camera selection, theme selection, and Algorithm Lab playback controls are available through the game interface.
+Camera selection, theme selection, music settings, and Algorithm Lab playback controls are available through the game interface.
 
 ---
 
@@ -229,6 +261,7 @@ Camera selection, theme selection, and Algorithm Lab playback controls are avail
 | 🗃️ Zustand | State management |
 | 🎞️ Framer Motion | UI animations |
 | ✨ Lucide React | Interface icons |
+| 🎵 Web Audio API | Programmatic ambient audio generation and playback |
 | 🎨 CSS | Styling and responsive layouts |
 
 </div>
@@ -237,7 +270,7 @@ Camera selection, theme selection, and Algorithm Lab playback controls are avail
 
 ## 🏗️ Project Architecture
 
-The application uses a modular structure to separate game logic, rendering, state management, and interface components.
+The application uses a modular structure to separate game logic, rendering, audio, state management, and interface components.
 
 ```text
 MazeVerse-3D/
@@ -249,6 +282,10 @@ MazeVerse-3D/
 │
 ├── src/
 │   ├── game/
+│   │   ├── audio/
+│   │   │   ├── ambientMusic.ts
+│   │   │   └── musicSettings.ts
+│   │   │
 │   │   ├── core/
 │   │   │   ├── grid.ts
 │   │   │   ├── generate.ts
@@ -264,6 +301,7 @@ MazeVerse-3D/
 │   │   │
 │   │   ├── ui/
 │   │   │   ├── useKeyboardControls.ts
+│   │   │   ├── MusicControls.tsx
 │   │   │   └── ...
 │   │   │
 │   │   └── ...
@@ -351,6 +389,8 @@ npm run preview
 
 In **Algorithm Lab**, select an algorithm and use the playback controls to observe its exploration process.
 
+To manage background music, use the music controls in the Main Menu or Pause Menu. Toggle playback or adjust the volume using the slider.
+
 ---
 
 ## 📚 Computer Science Concepts
@@ -369,6 +409,7 @@ The project demonstrates practical applications of several computer science conc
 - Real-time 3D rendering.
 - Camera transformations.
 - Animation and interpolation.
+- Web Audio API and programmatic audio generation.
 
 ---
 
