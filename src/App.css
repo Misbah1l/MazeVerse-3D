@@ -2313,6 +2313,49 @@
   flex: none;
 }
 
+.menu-music-row {
+  display: flex;
+  justify-content: center;
+  margin-top: 26px;
+}
+
+.music-controls {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.music-volume {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #94a3b8;
+}
+
+.music-volume input[type='range'] {
+  width: 130px;
+  accent-color: #2dd4bf;
+  cursor: pointer;
+}
+
+.music-volume input[type='range']:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.music-volume input[type='range']:focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .music-volume input[type='range'] {
+    width: 110px;
+  }
+}
+
 .menu-kicker {
   display: inline-flex;
   align-items: center;

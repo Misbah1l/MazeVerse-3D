@@ -2,17 +2,22 @@ import { Home, Play, RotateCcw } from 'lucide-react';
 import type { CameraMode } from '../scene/CameraRig.js';
 import { THEMES, type ThemeId } from '../themes/themes.js';
 import { formatElapsed } from './elapsed.js';
+import { MusicControls } from './MusicControls.js';
 
 interface PauseMenuProps {
   moveCount: number;
   elapsedMs: number;
   themeId: ThemeId;
   cameraMode: CameraMode;
+  musicEnabled: boolean;
+  musicVolume: number;
   onResume: () => void;
   onRestart: () => void;
   onMainMenu: () => void;
   onThemeChange: (themeId: ThemeId) => void;
   onCameraChange: (mode: CameraMode) => void;
+  onMusicEnabledChange: (enabled: boolean) => void;
+  onMusicVolumeChange: (volume: number) => void;
 }
 
 const CAMERA_OPTIONS: readonly { mode: CameraMode; label: string }[] = [
@@ -32,11 +37,15 @@ export function PauseMenu({
   elapsedMs,
   themeId,
   cameraMode,
+  musicEnabled,
+  musicVolume,
   onResume,
   onRestart,
   onMainMenu,
   onThemeChange,
   onCameraChange,
+  onMusicEnabledChange,
+  onMusicVolumeChange,
 }: PauseMenuProps) {
   return (
     <div className="pause-overlay" role="dialog" aria-modal="true" aria-label="Paused">
@@ -101,6 +110,18 @@ export function PauseMenu({
               </button>
             ))}
           </div>
+        </div>
+
+        <div className="pause-group">
+          <span className="pause-group-label" id="pause-music-label">
+            Music
+          </span>
+          <MusicControls
+            enabled={musicEnabled}
+            volume={musicVolume}
+            onEnabledChange={onMusicEnabledChange}
+            onVolumeChange={onMusicVolumeChange}
+          />
         </div>
       </div>
     </div>

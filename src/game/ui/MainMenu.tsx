@@ -1,14 +1,19 @@
 import { CalendarDays, ChevronRight, FlaskConical, Gamepad2, Map } from 'lucide-react';
+import { MusicControls } from './MusicControls.js';
 
 interface MainMenuProps {
   campaignCompleted: number;
   campaignTotal: number;
   /** Today's date label for the Daily Challenge card (e.g. "Dec 11"). */
   dailyLabel: string;
+  musicEnabled: boolean;
+  musicVolume: number;
   onCampaign: () => void;
   onFreePlay: () => void;
   onDaily: () => void;
   onAlgorithmLab: () => void;
+  onMusicEnabledChange: (enabled: boolean) => void;
+  onMusicVolumeChange: (volume: number) => void;
 }
 
 /** Top-level mode selection: Campaign, Free Play, Daily, or Algorithm Lab. */
@@ -16,10 +21,14 @@ export function MainMenu({
   campaignCompleted,
   campaignTotal,
   dailyLabel,
+  musicEnabled,
+  musicVolume,
   onCampaign,
   onFreePlay,
   onDaily,
   onAlgorithmLab,
+  onMusicEnabledChange,
+  onMusicVolumeChange,
 }: MainMenuProps) {
   return (
     <main className="menu-screen" aria-label="Main menu">
@@ -93,6 +102,15 @@ export function MainMenu({
           </span>
           <ChevronRight className="mode-card-chevron" size={20} aria-hidden="true" />
         </button>
+      </div>
+
+      <div className="menu-music-row">
+        <MusicControls
+          enabled={musicEnabled}
+          volume={musicVolume}
+          onEnabledChange={onMusicEnabledChange}
+          onVolumeChange={onMusicVolumeChange}
+        />
       </div>
     </main>
   );

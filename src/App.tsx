@@ -22,6 +22,12 @@ import { PauseMenu } from './game/ui/PauseMenu.js';
 import { TaskCard } from './game/ui/TaskCard.js';
 import { GameWonOverlay } from './game/ui/GameWonOverlay.js';
 import { DEFAULT_THEME_ID, type ThemeId } from './game/themes/themes.js';
+import {
+  loadMusicSettings,
+  saveMusicSettings,
+  type MusicSettings,
+} from './game/audio/musicSettings.js';
+import { ambientMusic } from './game/audio/ambientMusic.js';
 import { MainMenu } from './game/ui/MainMenu.js';
 import { CampaignScreen } from './game/ui/CampaignScreen.js';
 import { FreePlaySetup } from './game/ui/FreePlaySetup.js';
@@ -81,6 +87,10 @@ function App() {
   const [freePlaySettings, setFreePlaySettings] = useState<FreePlaySettings | null>(null);
   const [cameraMode, setCameraMode] = useState<CameraMode>('third-person');
   const [themeId, setThemeId] = useState<ThemeId>(DEFAULT_THEME_ID);
+  const [musicSettings, setMusicSettings] = useState<MusicSettings>(() =>
+    loadMusicSettings(),
+  );
+  const musicSettingsRef = useRef<MusicSettings>(musicSettings);
   const [paused, setPaused] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [lastConfig, setLastConfig] = useState<MazeConfig>(DEFAULT_MAZE_CONFIG);
@@ -96,6 +106,45 @@ function App() {
     }
     hydrateCampaign();
   }, [initialize, hydrateCampaign]);
+
+  // Ambient music: created lazily on the user's first pointer/key
+  // interaction (browser autoplay rules), shared across every screen and
+  // mode through the singleton engine, and disposed on app unmount.
+  useEffect(() => {
+    const startIfEnabled = (): void => {
+      const settings = musicSettingsRef.current;
+      if (settings.enabled) ambientMusic.start(settings.volume);
+    };
+    window.addEventListener('pointerdown', startIfEnabled, { once: true });
+    window.addEventListener('keydown', startIfEnabled, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', startIfEnabled);
+      window.removeEventListener('keydown', startIfEnabled);
+      ambientMusic.dispose();
+    };
+  }, []);
+
+  const applyMusicSettings = (next: MusicSettings): void => {
+    musicSettingsRef.current = next;
+    setMusicSettings(next);
+    saveMusicSettings(next);
+  };
+
+  const handleMusicEnabledChange = (enabled: boolean): void => {
+    const next = { ...musicSettingsRef.current, enabled };
+    applyMusicSettings(next);
+    if (enabled) {
+      ambientMusic.start(next.volume);
+    } else {
+      ambientMusic.stop();
+    }
+  };
+
+  const handleMusicVolumeChange = (volume: number): void => {
+    const next = { ...musicSettingsRef.current, volume };
+    applyMusicSettings(next);
+    if (next.enabled) ambientMusic.setVolume(volume);
+  };
 
   useKeyboardControls(!paused);
 
@@ -280,10 +329,14 @@ function App() {
           campaignCompleted={campaignCompleted.length}
           campaignTotal={TOTAL_CAMPAIGN_LEVELS}
           dailyLabel={DAILY_FINAL_DAY_SEED.label}
+          musicEnabled={musicSettings.enabled}
+          musicVolume={musicSettings.volume}
           onCampaign={() => setScreen('campaign')}
           onFreePlay={() => setScreen('free-play-setup')}
           onDaily={startDailyChallenge}
           onAlgorithmLab={startAlgorithmLab}
+          onMusicEnabledChange={handleMusicEnabledChange}
+          onMusicVolumeChange={handleMusicVolumeChange}
         />
       </div>
     );
@@ -391,6 +444,8 @@ function App() {
                   elapsedMs={elapsedMs}
                   themeId={themeId}
                   cameraMode={cameraMode}
+                  musicEnabled={musicSettings.enabled}
+                  musicVolume={musicSettings.volume}
                   onResume={() => setPaused(false)}
                   onRestart={restartCurrentMaze}
                   onMainMenu={() => {
@@ -401,6 +456,8 @@ function App() {
                   }}
                   onThemeChange={handleThemeChange}
                   onCameraChange={setCameraMode}
+                  onMusicEnabledChange={handleMusicEnabledChange}
+                  onMusicVolumeChange={handleMusicVolumeChange}
                 />
               )}
               {freeWon && (
